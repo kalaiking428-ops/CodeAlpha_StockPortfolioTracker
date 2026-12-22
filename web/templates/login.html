@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EquiTrack AI — Login | Stock Portfolio Tracker</title>
+  <link rel="stylesheet" href="/static/css/style.css" />
+</head>
+<body>
+  <main class="auth-shell">
+    <section>
+      <div class="hero-badge">CodeAlpha Python Programming · Task 2 · v2.0 FinTech Platform</div>
+      <h1 class="hero-title">Smart <span>Stock Portfolio Tracker</span> & Valuation Hub</h1>
+      <p class="muted" style="font-size: 15px; max-width: 540px;">
+        Track equity holdings, compute real-time market value & unrealized P&L, export CSV/TXT reports,
+        and manage live market ticker prices via Admin Portal.
+      </p>
+      <div class="feature-list">
+        <div class="feature-item"><strong>Investor & Admin Role-Based Access</strong><div class="muted">PBKDF2 authentication, signed session cookies, personal portfolios, and Admin market dictionary control.</div></div>
+        <div class="feature-item"><strong>CSV & TXT Investment Reports</strong><div class="muted">One-click `.csv` and `.txt` export + simplified console CLI (`cli_portfolio.py`).</div></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="tabs" style="width: 100%;">
+        <button class="tab-btn active" id="tabLogin" type="button" style="flex: 1;">Sign In</button>
+        <button class="tab-btn" id="tabRegister" type="button" style="flex: 1;">Register Investor</button>
+      </div>
+      <div id="authAlert" class="alert alert-error hidden"></div>
+      <form id="loginForm">
+        <div class="field"><label>Username</label><input class="input" id="loginUsername" required /></div>
+        <div class="field"><label>Password</label><input class="input" id="loginPassword" type="password" required /></div>
+        <button class="btn btn-primary" type="submit" style="width: 100%; padding: 11px;">Sign In</button>
+        <div class="demo-box">
+          <div class="muted" style="margin-bottom: 8px; font-weight: 600;">Quick Demo Accounts:</div>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <button type="button" class="btn btn-sm" id="fillUserBtn">User Login (user / User@123)</button>
+            <button type="button" class="btn btn-sm" id="fillAdminBtn">Admin Login (admin / Admin@123)</button>
+          </div>
+        </div>
+      </form>
+      <form id="registerForm" class="hidden">
+        <div class="field"><label>Full Name</label><input class="input" id="regFullName" required /></div>
+        <div class="field"><label>Username</label><input class="input" id="regUsername" required /></div>
+        <div class="field"><label>Email</label><input class="input" id="regEmail" type="email" required /></div>
+        <div class="field"><label>Password</label><input class="input" id="regPassword" type="password" minlength="6" required /></div>
+        <button class="btn btn-primary" type="submit" style="width: 100%; padding: 11px;">Create Investor Account</button>
+      </form>
+    </section>
+  </main>
+
+  <script>
+    const tabLogin = document.getElementById("tabLogin"), tabRegister = document.getElementById("tabRegister");
+    const loginForm = document.getElementById("loginForm"), registerForm = document.getElementById("registerForm");
+    const authAlert = document.getElementById("authAlert");
+    const showAlert = (m) => { authAlert.textContent = m; authAlert.classList.remove("hidden"); };
+    const hideAlert = () => authAlert.classList.add("hidden");
+
+    tabLogin.onclick = () => { tabLogin.classList.add("active"); tabRegister.classList.remove("active"); loginForm.classList.remove("hidden"); registerForm.classList.add("hidden"); hideAlert(); };
+    tabRegister.onclick = () => { tabRegister.classList.add("active"); tabLogin.classList.remove("active"); registerForm.classList.remove("hidden"); loginForm.classList.add("hidden"); hideAlert(); };
+    document.getElementById("fillUserBtn").onclick = () => { document.getElementById("loginUsername").value = "user"; document.getElementById("loginPassword").value = "User@123"; };
+    document.getElementById("fillAdminBtn").onclick = () => { document.getElementById("loginUsername").value = "admin"; document.getElementById("loginPassword").value = "Admin@123"; };
+
+    loginForm.onsubmit = async (e) => {
+      e.preventDefault(); hideAlert();
+      const res = await fetch("/api/auth/login", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ username: document.getElementById("loginUsername").value, password: document.getElementById("loginPassword").value }) });
+      const data = await res.json();
+      if (!res.ok) showAlert(data.detail || "Login failed"); else window.location.href = data.redirect_to;
+    };
+    registerForm.onsubmit = async (e) => {
+      e.preventDefault(); hideAlert();
+      const res = await fetch("/api/auth/register", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ full_name: document.getElementById("regFullName").value, username: document.getElementById("regUsername").value, email: document.getElementById("regEmail").value, password: document.getElementById("regPassword").value }) });
+      const data = await res.json();
+      if (!res.ok) showAlert(data.detail || "Registration failed"); else window.location.href = data.redirect_to;
+    };
+  </script>
+</body>
+</html>

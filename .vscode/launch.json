@@ -1,0 +1,19 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Run Stock Portfolio Website (FastAPI)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/webapp.py",
+      "console": "integratedTerminal"
+    },
+    {
+      "name": "Run Console Stock Tracker CLI",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/cli_portfolio.py",
+      "console": "integratedTerminal"
+    }
+  ]
+}
