@@ -1,0 +1,9 @@
+services:
+  - type: web
+    name: codealpha-stock-portfolio
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/health
+    envVars:
+      - key: STOCK_SECRET_KEY
+        generateValue: true
